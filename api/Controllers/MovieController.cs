@@ -46,9 +46,14 @@ namespace api.Controllers
         //JSON body becomes our CreateMovieDTO
         //we want 201 Created with the new movie
         [HttpPost("AddMovie")]
-        public async Task<ActionResult<MovieResponseDTO>> AddMovie([FromBody] CreateMovieDTO dto)
+        public async Task<ActionResult<MovieResponseDTO?>> AddMovie([FromBody] CreateMovieDTO dto)
         {
-            MovieResponseDTO movie = await _services.CreateAsync(dto);
+            MovieResponseDTO? movie = await _services.CreateAsync(dto);
+
+            if(movie is null)
+            {
+                return Conflict(new {status = "A movie with that title already exists"});
+            }
 
             return CreatedAtAction (nameof (GetById), new {id = movie.Id}, movie);
         }

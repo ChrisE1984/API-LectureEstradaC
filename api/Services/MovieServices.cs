@@ -17,8 +17,17 @@ namespace api.Services
             _repository = repository;
         }
 
-        public async Task<MovieResponseDTO> CreateAsync(CreateMovieDTO dto)
+        public async Task<MovieResponseDTO?> CreateAsync(CreateMovieDTO dto)
         {
+            List<Movie> movies = await _repository.GetAllAsync();
+
+            bool exist = movies.Any(m => m.Title.ToLower() == dto.Title.ToLower());
+
+            if (exist)
+            {
+                return null;
+            }
+
             Movie movie = new Movie();
             movie.Title = dto.Title;
             movie.Director = dto.Director;
@@ -29,6 +38,7 @@ namespace api.Services
             //Sending back the same movie with an ID
             return ToDto(saved);
         }
+
 
         public async Task<List<MovieResponseDTO>> GetAllAsync()
         {
